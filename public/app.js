@@ -16,7 +16,7 @@ const store = {
 };
 
 const ENGINES = {
-  duckduckgo: { name: "DuckDuckGo", url: (q) => `https://duckduckgo.com/?q=${encodeURIComponent(q)}` },
+  duckduckgo: { name: "DuckDuckGo", url: (q) => `https://html.duckduckgo.com/html/?q=${encodeURIComponent(q)}` },
   brave: { name: "Brave", url: (q) => `https://search.brave.com/search?q=${encodeURIComponent(q)}` },
   bing: { name: "Bing", url: (q) => `https://www.bing.com/search?q=${encodeURIComponent(q)}` },
   google: { name: "Google", url: (q) => `https://www.google.com/search?q=${encodeURIComponent(q)}` },
@@ -36,7 +36,7 @@ const SHORTCUTS = [
 ];
 
 const settings = Object.assign(
-  { theme: "dark", engine: "duckduckgo", cloak: true },
+  { theme: "dark", engine: "bing", cloak: true },
   store.get("dowaBrowserSettings", {})
 );
 let bookmarks = store.get("dowaBrowserBookmarks", []);
@@ -45,7 +45,7 @@ let favGames = store.get("dowaBrowserFavGames", []);
 
 function applySettings() {
   document.body.dataset.theme = settings.theme;
-  const engine = ENGINES[settings.engine] || ENGINES.duckduckgo;
+  const engine = ENGINES[settings.engine] || ENGINES.bing;
   $("#address").placeholder = `${engine.name}で検索、またはURLを入力`;
   if (settings.cloak) {
     document.title = "MathLab | 数学学習サイト";
@@ -66,7 +66,7 @@ function inputToUrl(input) {
   if (!/\s/.test(text) && /^[\w-]+(\.[\w-]+)+([/?#].*)?$/.test(text)) {
     return "https://" + text;
   }
-  const engine = ENGINES[settings.engine] || ENGINES.duckduckgo;
+  const engine = ENGINES[settings.engine] || ENGINES.bing;
   return engine.url(text);
 }
 function hostTitle(url) {
@@ -327,7 +327,7 @@ function renderHome(tab) {
   scroll.className = "page-scroll";
   const home = document.createElement("div");
   home.className = "home";
-  const engine = ENGINES[settings.engine] || ENGINES.duckduckgo;
+  const engine = ENGINES[settings.engine] || ENGINES.bing;
   home.innerHTML = `
     <div class="home-logo">ど<span class="w">わーw</span>ブラウザ</div>
     <p class="home-sub">URLを入れるか、検索してね。タブもゲームも使えるよ。</p>
