@@ -128,6 +128,8 @@ function bootProxy() {
     setInterval(() => {
       navigator.serviceWorker.controller?.postMessage("keepalive");
     }, 15000);
+    // 使用中にサーバーがスリープして中継接続が切れるのを防ぐ
+    setInterval(() => { fetch("/healthz").catch(() => {}); }, 4 * 60 * 1000);
     bootStatus(null);
     return controller;
   })().catch((err) => {
@@ -225,9 +227,10 @@ function setLoading(on) {
 }
 
 /* ---------- ナビゲーション ---------- */
-async function navigate(tab, input) {
+async function navigate(tab, input, isAutoRetry = false) {
   const url = inputToUrl(input);
   if (!url) return;
+  if (!isAutoRetry) tab.autoRetries = 0;
   if (tab.type === "games" || tab.type === "settings") {
     tab = createTab("home");
   }
@@ -258,6 +261,19 @@ async function navigate(tab, input) {
       iframe.addEventListener("load", () => {
         setLoading(false);
         syncTabTitle(tab);
+        // 中継接続エラー（error code 7等）は一時的なことが多いので自動で再試行する
+        let bodyText = "";
+        try { bodyText = tab.iframe.contentDocument?.body?.innerText || ""; } catch {}
+        if (bodyText.includes("Internal Service Worker Error")) {
+          if ((tab.autoRetries || 0) < 2 && tab.url) {
+            tab.autoRetries = (tab.autoRetries || 0) + 1;
+            bootStatus(`接続できなかったので再試行しています… (${tab.autoRetries}/2)`);
+            setTimeout(() => { bootStatus(null); navigate(tab, tab.url, true); }, 2000);
+          } else {
+            bootStatus("このサイトには接続できませんでした。再読み込みするか、別のサイトを試してね。");
+            setTimeout(() => bootStatus(null), 6000);
+          }
+        }
       });
     }
     tab.frame.go(url);
