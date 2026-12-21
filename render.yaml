@@ -1,0 +1,15 @@
+# どわーwブラウザ — Render Blueprint
+services:
+  - type: web
+    name: dowa-w-browser
+    runtime: node
+    plan: free
+    buildCommand: npm install --omit=dev
+    startCommand: node server.mjs
+    healthCheckPath: /healthz
+    envVars:
+      # 共通パスワード（どわーwシリーズと同じ値）
+      - key: DOWA_PASSWORD
+        sync: false
+      - key: NODE_VERSION
+        value: "22"
